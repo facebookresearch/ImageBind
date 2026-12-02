@@ -441,7 +441,7 @@ class ImageBindModel(nn.Module):
 
         return nn.ModuleDict(modality_postprocessors)
 
-    def forward(self, inputs):
+    def forward(self, inputs, normalize: bool = False):
         outputs = {}
         for modality_key, modality_value in inputs.items():
             reduce_list = (
@@ -471,6 +471,11 @@ class ImageBindModel(nn.Module):
                     modality_value = modality_value.reshape(B, S, -1)
                     modality_value = modality_value.mean(dim=1)
 
+                if normalize:
+                        modality_value = torch.nn.functional.normalize(
+                            modality_value, dim=-1, p=2
+                        )
+        
                 outputs[modality_key] = modality_value
 
         return outputs
